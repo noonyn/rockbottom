@@ -1158,6 +1158,7 @@ html{scroll-padding-top:76px}
 .sgp:has(.sgp-cut){padding-bottom:24px}
 .sgp:has(.sgp-cut):has(.sgp-meta){padding-bottom:6px}
 @media (max-width:700px){ .sgp-cut em{left:auto;right:1px;padding:0 8px 0 0;border-left:0;border-right:2px solid var(--t-y,var(--yellow))} }
+:root .tile.next{border-color:rgb(var(--white-rgb) / .85);border-top:2px solid var(--white)}
 
 /* polish: header fits on one line at tablet and small-laptop widths */
 @media (min-width:701px) and (max-width:1100px){
@@ -1250,6 +1251,8 @@ html{scroll-padding-top:76px}
 #main #smap-stage.show-all .hot .hb:not(.hb-hq) em::before{content:none}
 #main #smap-stage.show-all .hot .hb:not(.hb-hq) em s{text-decoration:none;color:var(--grey)}
 #main #smap-stage.show-all .hot .hb:not(.hb-hq) .hd{grid-area:p;margin-top:9px;gap:3px}
+.hot .hb .hd.hd-sp{font:700 12px/1 Helvetica,Roboto,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--white)}
+#main #smap-stage.show-all .hot .hb:not(.hb-hq) .hd.hd-sp{margin-top:8px}
 #main #smap-stage.show-all.smap-stage .hot .hb:not(.hb-hq) .hd img{width:30px!important;height:30px!important;border:1px solid rgb(var(--white-rgb) / .16)!important}
 #main #smap-stage.show-all .hot:is(:hover,:focus-visible) .hb:not(.hb-hq){border-color:rgb(var(--white-rgb) / .5)!important;border-left-color:var(--tc)!important}
 /* hero: no corner brackets */
@@ -1467,7 +1470,7 @@ const SIEGE_MAP={
   place:{'22':{R10:['special-0'],Y8:['special-0']},'23':{Y8:['special-0','special-1','special-2','special-3']}},
   closed:['R1','R2','R3','R4','R5','R6','R7','R8','Y1','Y2','Y3','Y4','Y5','Y10','Y11','Y12','HQY','HQR'],
   towers:{B1:[3.2,66.06],B2:[16.47,77.83],B3:[25.54,94.59],B4:[22.71,63.73],B5:[31.09,76.29],B6:[9.23,49.98],B7:[21.07,47.18],B8:[31.47,51.18],B9:[42.13,55.87],B10:[43.04,70.86],B11:[47.43,86.23],B12:[39.0,95.35],HQ:[6.72,91.14],R1:[58.34,29.7],R2:[42.4,26.7],R3:[65.6,19.37],R4:[50.79,20.88],R5:[33.12,19.58],R6:[81.58,32.8],R7:[61.89,41.6],R8:[72.16,36.53],R9:[50.05,44.08],R10:[38.57,40.61],R11:[29.19,35.5],R12:[19.02,32.42],HQR:[50.58,8.21],Y1:[96.69,65.98],Y2:[83.15,78.21],Y3:[72.71,92.82],Y4:[79.31,65.71],Y5:[79.69,49.1],Y6:[55.15,95.54],Y7:[59.45,83.18],Y8:[54.94,71.35],Y9:[57.08,57.05],Y10:[68.26,71.77],Y11:[68.56,52.0],Y12:[91.35,48.65],HQY:[93.19,91.35]},
-  seasons:{'22':{stars:{B7:4,B9:4,B11:4,R9:4,R11:4,Y7:4,Y9:4},special:[]},'23':{stars:{B2:4,B7:4,B11:4,R11:4,Y7:4},special:['Y8']}}
+  seasons:{'22':{stars:{B7:4,B9:4,B11:4,R9:4,R11:4,Y7:4,Y9:4},special:[]},'23':{stars:{B7:4,B9:4,B11:4,R9:4,R11:4,Y7:4,Y9:4},special:['Y8']}}
 };
 const SM=SIEGE_MAP;
 /* holo map: the painting is replaced by a projection. Roads are traced from the map picture into a 1000 x 650 box (the shown part of the map),
@@ -1646,13 +1649,13 @@ function mkSVG(k){
 }
 function rng(seed){ let v=seed; return ()=>(v=(v*1664525+1013904223)%4294967296)/4294967296; }
 function hotHTML(k){
-  const b=hotBox(k), g=gOf(k), act=isActive(k), st=act&&!isSpecial(k)?starsOf(k):0, sp=isSpecial(k);
+  const b=hotBox(k), g=gOf(k), act=isActive(k), st=act?starsOf(k):0, sp=isSpecial(k);
   const lab=k.startsWith('HQ')?tname(k).toUpperCase().replace(' ','_')+' // CMD':`${SM.guild[g].toUpperCase()} // ${sp?'SPEC':'DEF'}`;
   const teams=(towerDefs[k]||[]).map(u=>{ const i=u.lastIndexOf('-'), sec=S().sections.find(x=>x.id===u.slice(0,i)); return sec&&sec.teams[+u.slice(i+1)]; }).filter(Boolean);
   const faces=teams.length===1?[teams[0].lead,teams[0].m2,teams[0].m3]:teams.slice(0,3).map(t=>t.lead);
   const pic=m=>m?`<img src="${IMG_BASE+encodeURI(m.p)}.png" onerror="this.onerror=null;this.src='images/${encodeURI(m.p)}.png'" alt="" width="40" height="40" loading="lazy" decoding="async">`:'';
-  const hd=act&&teams.length?`<span class="hd">${faces.filter(Boolean).map(pic).join('')}${teams.length>3?`<small>+${teams.length-3}</small>`:''}</span>`:'';
-  const badge=k.startsWith('HQ')?`<span class="hb hb-hq" data-lab="HQ"></span>`:`<span class="hb" data-lab="${lab}"><b>${tnameHTML(k)}</b>${sp||st?`<em><s>Type</s>${sp?'Special':st+'\u2605'}</em>`:''}${hd}</span>`;
+  const hd=sp&&act?'<span class="hd hd-sp">Special</span>':act&&teams.length?`<span class="hd">${faces.filter(Boolean).map(pic).join('')}${teams.length>3?`<small>+${teams.length-3}</small>`:''}</span>`:'';
+  const badge=k.startsWith('HQ')?`<span class="hb hb-hq" data-lab="HQ"></span>`:`<span class="hb" data-lab="${lab}"><b>${tnameHTML(k)}</b>${st?`<em><s>Type</s>${st+'\u2605'}</em>`:''}${hd}</span>`;
   const pos=`left:${b.l+b.w/2}%;top:${b.t+b.h/2}%;width:${b.w}%;height:${b.h}%;--d:-${((x=>x-Math.floor(x))(Math.sin(b.l*12.9898+b.t*78.233)*43758.5453)*3.2).toFixed(2)}s`, nd=(isClosed(k)?'':holoMark(k))+`<i class="nd" aria-hidden="true">${mkSVG(k)}</i>`;
   if(isClosed(k)) return `<span class="hot off closed g${g}" data-k="${k}" aria-hidden="true" style="${pos}">${nd}${badge}</span>`;
   if(!act) return `<span class="hot off${(SM.bare||[]).includes(k)?' bare':''} g${g}" data-k="${k}" style="${pos}">${nd}${badge}</span>`;
@@ -1684,7 +1687,7 @@ function holoWire(st){
     const k=b.dataset.k, g=gOf(k), hq=k.startsWith('HQ'), act=isActive(k), stars=starsOf(k), sp=isSpecial(k);
     const teams=(towerDefs[k]||[]).map(u=>{ const i=u.lastIndexOf('-'), sec=S().sections.find(x=>x.id===u.slice(0,i)); return sec&&sec.teams[+u.slice(i+1)]; }).filter(Boolean);
     const faces=teams.length===1?[teams[0].lead,teams[0].m2,teams[0].m3]:teams.slice(0,4).map(t=>t.lead);
-    const grade=hq?'Additionals':sp?'Special':stars?`${stars}★`:'';
+    const grade=hq?'Additionals':stars?`${stars}★${sp?' Special':''}`:sp?'Special':'';
     info.innerHTML=`<b class="hx-n">${tnameHTML(k)}</b>${grade?`<dl><dt>Type</dt><dd>${grade}</dd></dl>`:''}${teams.length?`<span class="hx-faces">${faces.filter(Boolean).map(pic).join('')}</span>`:''}`;
     st.style.setProperty('--fc',FC[g]); info.classList.remove('open'); info.style.left=info.style.top='0px';
     const sr=st.getBoundingClientRect(), art=$('.nd img',b), ar=(art||b).getBoundingClientRect(), w=info.offsetWidth, h=info.offsetHeight, pad=8;
@@ -1891,13 +1894,13 @@ function renderFame(){
 function renderSchedule(){
   const sc=S().schedule;
   const now=Date.now(), SIEGE_MS=36*3600*1000;   // a siege counts as done 36 hours after it starts
-  $('#tiles').innerHTML=sc.map((s,idx)=>{const done=new Date(s.date).getTime()+SIEGE_MS<=now; return `<div class="tile${done?' done':''}" style="--i:${idx}"><div class="s">${esc(s.label)}</div><div class="d">${dUTC(s.date,{day:'numeric',month:'short'})}</div><div class="w">${dUTC(s.date,{weekday:'long'})}</div>${done?'<span class="sr">Done</span>':''}</div>`;}).join('');
+  $('#tiles').innerHTML=sc.map((s,idx)=>{const t=new Date(s.date).getTime(), done=t+SIEGE_MS<=now, nx=!done&&!sc.slice(0,idx).some(o=>new Date(o.date).getTime()+SIEGE_MS>now); return `<div class="tile${done?' done':''}${nx?' next':''}" style="--i:${idx}"${nx?' aria-current="date"':''}><div class="s">${esc(s.label)}</div><div class="d">${dUTC(s.date,{day:'numeric',month:'short'})}</div><div class="w">${dUTC(s.date,{weekday:'long'})}</div>${done?'<span class="sr">Done</span>':''}${nx?'<span class="sr">Next siege</span>':''}</div>`;}).join('');
   /* progress: sieges played out of the season's sieges, and the next one */
   const n=sc.length, played=sc.filter(s=>new Date(s.date).getTime()+SIEGE_MS<=now).length, nxt=sc.find(s=>new Date(s.date).getTime()+SIEGE_MS>now);
   /* season-end rewards: in the guild 30 days before the regular season ends (second day of the last pre-tourney siege); marked on the bar between the sieges either side of that date */
   const cut=n?new Date(new Date(sc[n-1].date).getTime()+864e5-30*864e5):null, before=cut?sc.filter(s=>new Date(s.date)<=cut).length:0;
   const mark=cut&&before>0&&before<n?`<span class="sgp-cut" style="--at:${(before/n*100).toFixed(3)}%" title="Be in the guild by this date to get the season-end rewards"><i></i><em>Rewards cut-off ${dUTC(cut.toISOString(),{day:'numeric',month:'short'})}</em></span>`:'';
-  $('#sgp').innerHTML=n?`<div class="sgp-top"><span class="sgp-l">Season progress</span><b class="sgp-c">${played}<small> / ${n}</small></b></div><div class="sgp-bar" style="--n:${n}" role="img" aria-label="${played} of ${n} sieges played${cut&&before>0&&before<n?`; season-end rewards cut-off ${dUTC(cut.toISOString(),{day:'numeric',month:'long'})}`:''}">${sc.map((s,i)=>`<i class="${i<played?'on':nxt&&s===nxt?'nx':''}"></i>`).join('')}${mark}</div>${nxt?`<div class="sgp-meta">Next: ${esc(nxt.label)}, ${dUTC(nxt.date,{weekday:'short',day:'numeric',month:'short'})}</div>`:''}`:'';
+  $('#sgp').innerHTML=n?`<div class="sgp-top"><span class="sgp-l">Season progress</span><b class="sgp-c">${played}<small> / ${n}</small></b></div><div class="sgp-bar" style="--n:${n}" role="img" aria-label="${played} of ${n} sieges played${cut&&before>0&&before<n?`; season-end rewards cut-off ${dUTC(cut.toISOString(),{day:'numeric',month:'long'})}`:''}">${sc.map((s,i)=>`<i class="${i<played?'on':nxt&&s===nxt?'nx':''}"></i>`).join('')}${mark}</div>`:'';
   const note=$('#sg-note'); note.textContent=sc.length?seasonRange():'No siege schedule has been published for this season.'; note.hidden=!note.textContent;
 }
 function renderHeroX(){
